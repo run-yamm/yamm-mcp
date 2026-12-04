@@ -8,7 +8,7 @@ This repository holds the YAMM plugin for Claude, Claude Code, ChatGPT, and Code
 
 > **TIP**
 >
-> YAMM MCP doesn't need other connectors, but it works best alongside the official Gmail and Google Drive or Google Sheets connectors in your client. They can search for and create Gmail drafts, and find and work on your spreadsheets when needed.
+> YAMM MCP doesn't need other connectors, but it works best alongside the official Gmail and Google Drive or Google Sheets connectors in your client. They can create Gmail drafts, and find and work on your spreadsheets when needed.
 
 The server is hosted at:
 
@@ -40,6 +40,7 @@ The repository contains the [YAMM plugin package](docs/plugin.md) for the hosted
 
 | Tool | What it does | Inputs |
 | --- | --- | --- |
+| `yamm_find_draft` | Finds Gmail drafts by words from their subject, or lists your most recent drafts, and returns each one's ID, subject and save date. | Optional: `subject_keywords`, `page` |
 | `yamm_send_test_email` | Sends one test email to your own address, merged from the Gmail draft and the first row below the sheet's header row. | Required: `spreadsheet_url_or_id`, `draft_id`. Optional: `email_column`, `sender_name`, `reply_to` |
 | `yamm_send_gmail_mail_merge` | Starts a mail merge: one email per visible row of the sheet, merged from the Gmail draft. The sending goes on in the background after the call answers. | To start: `spreadsheet_url_or_id`, `draft_id`. To send the rest of a mail merge: `campaign_id`. Optional: `email_column`, `sender_name`, `reply_to`, `enable_tracking`, `partial_send_confirmed` |
 | `yamm_get_mail_merge` | Reports a mail merge's progress and result, and its campaign's opens, clicks, replies, bounces, unsubscribes and poll answers. | `campaign_id` and `step_id`, or `spreadsheet_url_or_id` for the latest mail merge sent from that sheet |
@@ -50,7 +51,9 @@ Notes on the inputs:
 
 - `spreadsheet_url_or_id` accepts either a full Google Sheets URL or a bare spreadsheet ID. A sheet ID (`#gid=`) in the URL selects the sheet.
 
-- `draft_id` identifies a Gmail draft: the letter `r` followed by digits. YAMM MCP does not search Gmail. See [How do I find my Gmail draft ID?](https://yamm.com/help/mcp/#how-do-i-find-my-gmail-draft-id).
+- `subject_keywords` takes words from the draft's subject, as you remember them. When no subject is exactly those words, the reply also lists the subjects holding some of them and your most recent drafts, and your client picks the one you mean or asks you. Leave it out to list your most recent drafts.
+
+- `draft_id` identifies a Gmail draft: the letter `r` followed by digits. Your client gets it from `yamm_find_draft` when you name the draft by its subject. See also [How do I find my Gmail draft ID?](https://yamm.com/help/mcp/#how-do-i-find-my-gmail-draft-id).
 
 - `email_column` names the column that holds the recipients' addresses, when the sheet has more than one email column.
 
@@ -184,7 +187,7 @@ To send a mail merge in Claude, ChatGPT, or another MCP client, start with a pro
 
 - **Identify the Google Sheet with your recipients.** Provide the full Google Sheets URL, copied while the sheet you want is open, or name the spreadsheet so your client can find it.
 
-- **Identify the Gmail draft.** Give the draft's ID, or let your client find it if it has a Gmail connector.
+- **Identify the Gmail draft.** Name it by words from its subject, or give its ID.
 
 - **Say what you want done.** For example, send yourself a test email first, then send to everyone in the sheet.
 
@@ -197,6 +200,8 @@ Send me a test email first, and wait for my go-ahead before sending to everyone.
 ```
 
 ### How YAMM MCP works
+
+**Finding the draft.** When you name a draft by its subject, your client asks YAMM to find it in your Gmail drafts. YAMM lists the matching subjects, and your most recent drafts when none matches exactly, so a plural, a typo or a missing accent still finds the draft. Your client uses the draft when one clearly fits and asks you when several could.
 
 **Testing.** Your client can send you a test email first, merged from the draft and the first row of the sheet, so you can check it before any recipient gets an email. Tracking, unsubscribe links and polls do not work in test emails.
 
@@ -211,6 +216,18 @@ Clients display all of this differently. Tool names, approval prompts, and progr
 ### What you can do
 
 YAMM tests, sends, and follows mail merges from a Gmail draft and a Google Sheet. It sends from your Gmail account, writes each recipient's status in the sheet, and reports how recipients reacted. For work YAMM cannot do, see [YAMM limitations](#yamm-limitations).
+
+#### Finding a draft
+
+Name the draft by words from its subject. YAMM finds it in your Gmail drafts and gives your client its ID.
+
+```text
+Find my renewal offers draft.
+```
+
+```text
+Send me a test email of my "cafe menu" draft with <spreadsheet-url>.
+```
 
 #### Testing a mail merge
 
